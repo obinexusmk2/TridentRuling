@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trident-NSIGII Consensus Architecture</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: #fff;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            padding: 40px 20px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 15px;
+            margin-bottom: 30px;
+            backdrop-filter: blur(10px);
+        }
+        
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .subtitle {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+        
+        .architecture {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .layer {
+            background: rgba(255,255,255,0.1);
+            padding: 30px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255,255,255,0.2);
+        }
+        
+        .layer-title {
+            font-size: 1.5em;
+            margin-bottom: 20px;
+            color: #4fc3f7;
+            border-bottom: 2px solid #4fc3f7;
+            padding-bottom: 10px;
+        }
+        
+        .buckets {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .bucket {
+            aspect-ratio: 1;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+        
+        .bucket:hover {
+            transform: scale(1.1);
+            border-color: #4fc3f7;
+            box-shadow: 0 0 20px rgba(79, 195, 247, 0.5);
+        }
+        
+        .bucket-id {
+            font-size: 2em;
+            font-weight: bold;
+        }
+        
+        .bucket-phonetic {
+            font-size: 0.9em;
+            opacity: 0.8;
+        }
+        
+        .channels {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .channel {
+            flex: 1;
+            padding: 20px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 10px;
+            text-align: center;
+            border: 2px solid;
+        }
+        
+        .channel-0 { border-color: #ff6b6b; }
+        .channel-1 { border-color: #4ecdc4; }
+        .channel-2 { border-color: #95e1d3; }
+        
+        .channel-num {
+            font-size: 2.5em;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        
+        .channel-role {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+        
+        .flow-diagram {
+            background: rgba(255,255,255,0.1);
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .flow-step {
+            background: rgba(0,0,0,0.3);
+            padding: 20px;
+            border-radius: 10px;
+            margin: 10px 0;
+            border-left: 4px solid #4fc3f7;
+        }
+        
+        .step-title {
+            font-weight: bold;
+            color: #4fc3f7;
+            margin-bottom: 10px;
+        }
+        
+        .arrow {
+            text-align: center;
+            font-size: 2em;
+            color: #4fc3f7;
+            margin: 10px 0;
+        }
+        
+        .state-demo {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .state-card {
+            background: rgba(0,0,0,0.3);
+            padding: 25px;
+            border-radius: 10px;
+            text-align: center;
+            border: 3px solid;
+        }
+        
+        .state-yes { border-color: #51cf66; }
+        .state-no { border-color: #ff6b6b; }
+        .state-maybe { border-color: #ffd93d; }
+        
+        .state-value {
+            font-size: 3em;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+        
+        .state-memory {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+        
+        code {
+            background: rgba(0,0,0,0.5);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+        }
+        
+        .demo-output {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 20px;
+            border-radius: 10px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            overflow-x: auto;
+            margin-top: 20px;
+        }
+        
+        .success { color: #51cf66; }
+        .error { color: #ff6b6b; }
+        .warning { color: #ffd93d; }
+        .info { color: #4fc3f7; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🔱 Trident-NSIGII Consensus Protocol</h1>
+            <p class="subtitle">Symbolic Pointer Architecture with Physics-Based Verification</p>
+            <p style="margin-top: 10px; opacity: 0.8;">Mental Health Act s.117 | MAYBE State Preservation</p>
+        </header>
+        
+        <div class="architecture">
+            <!-- Layer 1: Trident Buckets -->
+            <div class="layer">
+                <div class="layer-title">Layer 1: Trident Buckets</div>
+                <p>8-bucket fixed architecture with Gosilang phonetic mapping (G-O-S-I-L-A-N-G)</p>
+                
+                <div class="buckets">
+                    <div class="bucket" onclick="showBucketInfo(0, 'G', 'Graph/Genesis')">
+                        <div class="bucket-id">0</div>
+                        <div class="bucket-phonetic">G</div>
+                    </div>
+                    <div class="bucket" onclick="showBucketInfo(1, 'O', 'Output/Outcome')">
+                        <div class="bucket-id">1</div>
+                        <div class="bucket-phonetic">O</div>
+                    </div>
+                    <div class="bucket" onclick="showBucketInfo(2, 'S', 'State/Status')">
+                        <div class="bucket-id">2</div>
+                        <div class="bucket-phonetic">S</div>
+                    </div>
+                    <div class="bucket" onclick="showBucketInfo(3, 'I', 'Input/Intermediate')">
+                        <div class="bucket-id">3</div>
+                        <div class="bucket-phonetic">I</div>
+                    </div>
+                    <div class="bucket" onclick="showBucketInfo(4, 'L', 'Logic/Computation')">
+                        <div class="bucket-id">4</div>
+                        <div class="bucket-phonetic">L</div>
+                    </div>
+                    <div class="bucket" onclick="showBucketInfo(5, 'A', 'Auxiliary/Additional')">
+                        <div class="bucket-id">5</div>
+                        <div class="bucket-phonetic">A</div>
+                    </div>
+                    <div class="bucket" onclick="showBucketInfo(6, 'N', 'Normative/Necessity')">
+                        <div class="bucket-id">6</div>
+                        <div class="bucket-phonetic">N</div>
+                    </div>
+                    <div class="bucket" onclick="showBucketInfo(7, 'G', 'General/FOREVER')">
+                        <div class="bucket-id">7</div>
+                        <div class="bucket-phonetic">G</div>
+                    </div>
+                </div>
+                
+                <div style="margin-top: 20px; padding: 15px; background: rgba(0,0,0,0.3); border-radius: 8px;">
+                    <strong>Bucket 0 & 7 (G):</strong> FOREVER persistence (statutory duties)<br>
+                    <strong>Buckets 1-6:</strong> Configurable TTL based on state
+                </div>
+            </div>
+            
+            <!-- Layer 2: Three Channels -->
+            <div class="layer">
+                <div class="layer-title">Layer 2: Three Channels</div>
+                <p>Tripolar governance: Input → Processing → Resolution</p>
+                
+                <div class="channels">
+                    <div class="channel channel-0">
+                        <div class="channel-num">0</div>
+                        <div class="channel-role">Lexical<br>Ingestion</div>
+                    </div>
+                    <div class="channel channel-1">
+                        <div class="channel-num">1</div>
+                        <div class="channel-role">Normative<br>Processing</div>
+                    </div>
+                    <div class="channel channel-2">
+                        <div class="channel-num">2</div>
+                        <div class="channel-role">Executive<br>Resolution</div>
+                    </div>
+                </div>
+                
+                <div style="margin-top: 20px; padding: 15px; background: rgba(0,0,0,0.3); border-radius: 8px;">
+                    <strong>Channel Authority:</strong> 2 > 1 > 0<br>
+                    <strong>Verification:</strong> Channel 2 uses NSIGII echo protocol<br>
+                    <strong>Audit:</strong> All channels logged with timestamps
+                </div>
+            </div>
+        </div>
+        
+        <!-- Symbolic Pointer States -->
+        <div class="flow-diagram">
+            <div class="layer-title">Symbolic Pointer States (Memory Allocation)</div>
+            <div class="state-demo">
+                <div class="state-card state-yes">
+                    <div style="font-size: 1.5em;">YES</div>
+                    <div class="state-value">1</div>
+                    <div class="state-memory">512 bytes</div>
+                    <div style="margin-top: 10px;">Resolved<br>TTL: 48h*</div>
+                </div>
+                <div class="state-card state-maybe">
+                    <div style="font-size: 1.5em;">MAYBE</div>
+                    <div class="state-value">-1</div>
+                    <div class="state-memory">1024 bytes</div>
+                    <div style="margin-top: 10px;">Pending<br>TTL: 24h</div>
+                </div>
+                <div class="state-card state-no">
+                    <div style="font-size: 1.5em;">NO</div>
+                    <div class="state-value">0</div>
+                    <div class="state-memory">256 bytes</div>
+                    <div style="margin-top: 10px;">Rejected<br>TTL: 1h*</div>
+                </div>
+            </div>
+            <div style="margin-top: 15px; text-align: center; opacity: 0.8;">
+                * FOREVER for G-buckets and statutory duties
+            </div>
+        </div>
+        
+        <!-- Complete Flow -->
+        <div class="flow-diagram">
+            <div class="layer-title">Complete Flow: Mental Health Act s.117 Example</div>
+            
+            <div class="flow-step">
+                <div class="step-title">Step 1: Patient Input (Channel 0)</div>
+                <code>"I consent to discharge MAYBE if Cambridge housing secured"</code>
+                <div style="margin-top: 10px;">
+                    → Lexical analysis detects: <span class="warning">MAYBE</span> + <span class="info">conditional ("if")</span><br>
+                    → Allocates: <span class="success">1024 bytes</span>, TTL: <span class="info">24 hours</span><br>
+                    → Stores in: Bucket 0 (G = FOREVER persistence)
+                </div>
+            </div>
+            
+            <div class="arrow">↓</div>
+            
+            <div class="flow-step">
+                <div class="step-title">Step 2: Authority Response (Channel 1)</div>
+                <code>"Cambridge housing allocated YES"</code>
+                <div style="margin-top: 10px;">
+                    → Normative processing: <span class="success">YES</span> detected<br>
+                    → Creates dependency: Consent ← Housing<br>
+                    → Stores in: Bucket 1 (O = Output)
+                </div>
+            </div>
+            
+            <div class="arrow">↓</div>
+            
+            <div class="flow-step">
+                <div class="step-title">Step 3: NSIGII Echo Verification (Channel 2)</div>
+                <div style="margin-top: 10px;">
+                    → Creates conjugate: MAYBE → MAYBE (preserved!)<br>
+                    → Physics check: <span class="info">bitrate</span>, <span class="info">latency</span>, <span class="info">work calc</span><br>
+                    → Awaits: CCG echo response for finalization
+                </div>
+            </div>
+            
+            <div class="arrow">↓</div>
+            
+            <div class="flow-step">
+                <div class="step-title">Step 4: Statutory Resolution</div>
+                <div style="margin-top: 10px;">
+                    Status: <span class="warning">discharge_pending_consensus</span><br>
+                    State: <span class="warning">PENDING</span> (MAYBE preserved)<br>
+                    Deadline: <span class="info">2026-01-30</span><br>
+                    Housing: <span class="success">allocated_pending_confirmation</span><br>
+                    Action: <span class="info">echo_verification_from_ccg_channel_2</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Demo Output -->
+        <div class="flow-diagram">
+            <div class="layer-title">Live Demo Output</div>
+            <div class="demo-output">
+<span class="info">============================================================
+TRIDENT-NSIGII CONSENSUS PROTOCOL DEMO
+Mental Health Act 1983 s.117 with MAYBE Preservation
+============================================================</span>
+
+<span class="warning">[PATIENT INPUT]</span> 'I consent to discharge MAYBE if Cambridge housing secured'
+
+<span class="success">[CHANNEL 0]</span> Lexical Ingestion Complete
+  Token Type: s117_discharge_consent
+  Token Value: <span class="warning">MAYBE</span>
+  Token Memory: <span class="info">1024 bytes</span> allocated
+  TTL: <span class="info">1 day, 0:00:00</span>
+
+<span class="success">[AUTHORITY INPUT]</span> 'Cambridge housing allocated YES'
+<span class="success">[CHANNEL 1]</span> Normative Processing Complete
+  Housing Status: <span class="success">YES</span>
+
+<span class="success">[CHANNEL 2]</span> Executing NSIGII echo verification...
+  Echo Payload: ECHO:s117_discharge_consent:<span class="warning">-1</span>:patient_nnamdi_001
+  Conjugate Verified: <span class="error">False</span> (awaiting CCG response)
+  Physics Check: <span class="error">FAILED</span> (no echo received yet)
+
+<span class="info">[RESOLUTION]</span> Resolving Mental Health Act s.117 status...
+
+<span class="info">============================================================
+RESOLUTION RESULTS
+============================================================</span>
+Statutory Status: <span class="warning">discharge_pending_consensus</span>
+Consensus State: <span class="warning">MAYBE</span>
+Deadline: <span class="info">2026-01-30</span>
+Allocated Memory: <span class="info">1024 bytes</span>
+TTL Remaining: <span class="info">1 day, 0:00:00</span>
+Cambridge Housing: <span class="success">allocated_pending_confirmation</span>
+Action Required: <span class="warning">echo_verification_from_ccg_channel_2</span>
+Consent Preserved: <span class="success">True</span>
+Echo Verified: <span class="error">False</span>
+
+<span class="success">✓ No forced binary coercion</span>
+<span class="success">✓ Intent preserved through memory allocation</span>
+<span class="success">✓ Physics-based verification prevents ghosting</span>
+            </div>
+        </div>
+        
+        <!-- Key Innovations -->
+        <div class="flow-diagram">
+            <div class="layer-title">Key Innovations</div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 20px;">
+                <div style="padding: 20px; background: rgba(0,0,0,0.3); border-radius: 10px;">
+                    <div style="font-size: 1.3em; margin-bottom: 10px; color: #4fc3f7;">
+                        🎯 MAYBE as Memory
+                    </div>
+                    <p>MAYBE isn't indecision — it's <strong>allocated but unresolved memory</strong> awaiting verification.</p>
+                </div>
+                
+                <div style="padding: 20px; background: rgba(0,0,0,0.3); border-radius: 10px;">
+                    <div style="font-size: 1.3em; margin-bottom: 10px; color: #4fc3f7;">
+                        🔬 Physics Verification
+                    </div>
+                    <p>Bitrate, latency, and thermodynamic work calculations prevent ghosting and replay attacks.</p>
+                </div>
+                
+                <div style="padding: 20px; background: rgba(0,0,0,0.3); border-radius: 10px;">
+                    <div style="font-size: 1.3em; margin-bottom: 10px; color: #4fc3f7;">
+                        🔄 Conjugate Pairs
+                    </div>
+                    <p>My YES → Your NO, My NO → Your YES, My MAYBE → Your MAYBE (sacred preservation)</p>
+                </div>
+                
+                <div style="padding: 20px; background: rgba(0,0,0,0.3); border-radius: 10px;">
+                    <div style="font-size: 1.3em; margin-bottom: 10px; color: #4fc3f7;">
+                        ♾️ FOREVER Escalation
+                    </div>
+                    <p>Expired MAYBE states escalate to FOREVER — statutory duties persist regardless of time.</p>
+                </div>
+            </div>
+        </div>
+        
+        <footer style="text-align: center; padding: 30px; margin-top: 30px; background: rgba(255,255,255,0.1); border-radius: 15px; backdrop-filter: blur(10px);">
+            <p style="font-size: 1.2em; margin-bottom: 10px;"><strong>TridentConsensusNode v3.0</strong></p>
+            <p>Production-Ready | MIT License | February 2026</p>
+            <p style="margin-top: 10px;">Nnamdi Michael Okpala | OBINexus Project</p>
+        </footer>
+    </div>
+    
+    <script>
+        function showBucketInfo(id, phonetic, meaning) {
+            alert(`Bucket ${id}: ${phonetic}\n\n${meaning}\n\n` +
+                  (id === 0 || id === 7 ? 
+                   'FOREVER persistence (statutory duties)' : 
+                   'Configurable TTL based on state'));
+        }
+    </script>
+</body>
+</html>
